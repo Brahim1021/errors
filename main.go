@@ -21,9 +21,9 @@ var warehouse = []Product{
 
 // FindProduct ищет товар по имени и возвращает его
 func FindProduct(name string) (*Product, error) {
-	for _, p := range warehouse {
-		if p.Name == name {
-			return &p, nil
+	for i := range warehouse {
+		if warehouse[i].Name == name {
+			return &warehouse[i], nil
 		}
 	}
 	// Что вернуть, если товар не найден?
@@ -58,21 +58,22 @@ func main() {
 	// Покупатель хочет купить 3 ноутбука
 	product, err := FindProduct("Ноутбук")
 	if err != nil{
-		fmt.Println("Товар не найден")
+		fmt.Println("Товар не найден", )
 	}
 	fmt.Printf("Найден товар: %s, цена: %d копеек\n", product.Name, product.Price)
 
 	//Buy("Ноутбук", 3)
-	fmt.Println(Buy("Ноутбук", 3),)
+	fmt.Println(Buy("Ноутбук", 3))
 
 	// А что если покупатель ищет товар, которого нет?
 	product2, err2 := FindProduct("Телевизор")
 	if err2 != nil{
-		fmt.Println("Товар не найден")
-		
+		fmt.Println("Товар не найден: ", err2)
+	}else {
+		fmt.Println("Найдено: ", product2.Name )
 	}
 	fmt.Println("Найден товар:", product2) // Что напечатается? // 
-	//fmt.Println(Buy("Телевизор", 1,),warehouse,err2)
+	
 }
 
 // Задание
