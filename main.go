@@ -1,46 +1,91 @@
 package main
 
-import "fmt"
+import (
+	//"errors"
+	"errors"
+	"fmt"
+)
 
 type Product struct {
-    Name  string
-    Price int // в копейках
-    Stock int // сколько на складе
+	Name  string
+	Price int // в копейках
+	Stock int // сколько на складе
 }
 
 // Склад магазина
 var warehouse = []Product{
-    {Name: "Ноутбук", Price: 8999900, Stock: 5},
-    {Name: "Мышь", Price: 249900, Stock: 50},
-    {Name: "Клавиатура", Price: 499900, Stock: 30},
+	{Name: "Ноутбук", Price: 8999900, Stock: 5},
+	{Name: "Мышь", Price: 249900, Stock: 50},
+	{Name: "Клавиатура", Price: 499900, Stock: 30},
 }
 
 // FindProduct ищет товар по имени и возвращает его
-func FindProduct(name string) Product {
-    for _, p := range warehouse {
-        if p.Name == name {
-            return p
-        }
-    }
-    // Что вернуть, если товар не найден?
-    return Product{} // пустой продукт — это плохо
+func FindProduct(name string) (*Product, error) {
+	for _, p := range warehouse {
+		if p.Name == name {
+			return &p, nil
+		}
+	}
+	// Что вернуть, если товар не найден?
+	return nil, errors.New("Товар не найден") // пустой продукт — это плохо
 }
 
 // Buy оформляет покупку: уменьшает остаток на складе
-func Buy(name string, quantity int) {
-    // Что если товара нет?
-    // Что если quantity больше, чем есть на складе?
-    // Что если quantity отрицательный?
+func Buy(name string, quantity int) error {
+	// Что если товара нет?
+	product, err := FindProduct(name)
+	if err != nil {
+		return err
+	}
+
+	if quantity > product.Stock {
+		return errors.New("Quantity превышает Stock")
+	}
+
+	// Что если quantity больше, чем есть на складе?
+
+	// Что если qantity отрицательный?
+	if quantity < 0 {
+		return errors.New("Quantity - отрицательный")
+	}
+
+	product.Stock = product.Stock - quantity
+
+	return nil
 }
 
 func main() {
-    // Покупатель хочет купить 3 ноутбука
-    product := FindProduct("Ноутбук")
-    fmt.Printf("Найден товар: %s, цена: %d копеек\n", product.Name, product.Price)
+	// Покупатель хочет купить 3 ноутбука
+	product, err := FindProduct("Ноутбук")
+	if err != nil{
+		fmt.Println("Товар не найден")
+	}
+	fmt.Printf("Найден товар: %s, цена: %d копеек\n", product.Name, product.Price)
 
-    Buy("Ноутбук", 3)
+	//Buy("Ноутбук", 3)
+	fmt.Println(Buy("Ноутбук", 3),)
 
-    // А что если покупатель ищет товар, которого нет?
-    product2 := FindProduct("Телевизор")
-    fmt.Printf("Найден товар: %s\n", product2.Name) // Что напечатается?
+	// А что если покупатель ищет товар, которого нет?
+	product2, err2 := FindProduct("Телевизор")
+	if err2 != nil{
+		fmt.Println("Товар не найден")
+		
+	}
+	fmt.Println("Найден товар:", product2) // Что напечатается? // 
+	//fmt.Println(Buy("Телевизор", 1,),warehouse,err2)
 }
+
+// Задание
+
+// Попробуй доработать этот код так, чтобы программа корректно обрабатывала проблемные ситуации:
+
+// Товар не найден на складе
+// Покупатель хочет купить больше, чем есть
+// Покупатель передал отрицательное количество
+// Потрать на это 20-30 минут. Не ищи в интернете, не спрашивай ментора. Попробуй сам придумать решение с теми знаниями, что у тебя есть.
+
+// Вопросы для размышления:
+
+// Как функция FindProduct может сообщить, что товар не найден?
+// Как функция Buy может сообщить, что покупка невозможна?
+// Как код в main() узнае;, что что-то пошло не так?
